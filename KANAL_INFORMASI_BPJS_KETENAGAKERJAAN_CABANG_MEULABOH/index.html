@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#126b50">
+  <title>Draf Prototipe Layanan Informasi Meulaboh</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f4f8f5;
+      --surface: #fff;
+      --surface-soft: #eaf4ee;
+      --ink: #19332a;
+      --muted: #587168;
+      --green: #126b50;
+      --green-dark: #0c503d;
+      --green-bright: #39a77d;
+      --line: #d7e5dc;
+      --notice: #fff0b8;
+      --notice-ink: #594800;
+      --shadow: 0 12px 32px rgb(18 64 46 / 8%);
+      --radius: 18px;
+      font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      transition: background-color .2s ease, color .2s ease;
+    }
+    body.dark {
+      color-scheme: dark;
+      --page: #101a16;
+      --surface: #18251f;
+      --surface-soft: #20352b;
+      --ink: #e8f2ed;
+      --muted: #aec2b8;
+      --green: #69d2a4;
+      --green-dark: #a4ebc8;
+      --green-bright: #56bd91;
+      --line: #30453a;
+      --notice: #51461e;
+      --notice-ink: #fff0b8;
+      --shadow: 0 12px 32px rgb(0 0 0 / 18%);
+    }
+
+    a { color: var(--green); }
+    button, select, input { font: inherit; }
+    button, select {
+      min-height: 44px;
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--green);
+      padding: .65rem .9rem;
+    }
+    button { cursor: pointer; }
+    button:hover { background: var(--surface-soft); }
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid #e6a928;
+      outline-offset: 3px;
+    }
+    button[aria-pressed="true"], .button-primary {
+      background: var(--green);
+      color: #fff;
+    }
+    button[aria-pressed="true"]:hover, .button-primary:hover {
+      background: var(--green-dark);
+    }
+    .skip-link {
+      position: absolute;
+      z-index: 20;
+      top: .5rem;
+      left: .5rem;
+      transform: translateY(-160%);
+      background: var(--surface);
+      padding: .7rem 1rem;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .draft-banner {
+      padding: .55rem 1rem;
+      background: var(--notice);
+      color: var(--notice-ink);
+      text-align: center;
+      font-size: .88rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    .site-nav {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .nav-inner {
+      display: flex;
+      max-width: 1160px;
+      min-height: 66px;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      margin: 0 auto;
+      padding: .65rem 1rem;
+    }
+    .brand {
+      color: var(--green-dark);
+      font-weight: 850;
+      line-height: 1.15;
+      text-decoration: none;
+    }
+    .brand small {
+      display: block;
+      margin-top: .22rem;
+      color: var(--muted);
+      font-size: .7rem;
+      font-weight: 600;
+    }
+    .nav-toggle { display: inline-flex; align-items: center; gap: .5rem; }
+    .nav-toggle svg { width: 20px; height: 20px; }
+    .nav-panel {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      padding: .5rem 1rem 1rem;
+      box-shadow: var(--shadow);
+    }
+    .nav-panel.open { display: grid; gap: .25rem; }
+    .nav-panel a {
+      border-radius: 10px;
+      color: var(--muted);
+      padding: .6rem .75rem;
+      font-size: .92rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .nav-panel a:hover, .nav-panel a.active {
+      background: var(--surface-soft);
+      color: var(--green-dark);
+    }
+    .nav-tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .45rem;
+      margin-top: .4rem;
+    }
+    .nav-tools button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      border-color: var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .nav-tools button[aria-pressed="true"] {
+      border-color: var(--line);
+      background: transparent;
+      color: var(--green);
+    }
+    .nav-tools button:hover, .nav-tools button[aria-pressed="true"]:hover {
+      background: var(--surface-soft);
+    }
+    .tool-icon {
+      display: inline-grid;
+      min-width: 1.25rem;
+      min-height: 1.25rem;
+      place-items: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .tool-icon svg { width: 19px; height: 19px; }
+    .theme-icon-sun { display: none; }
+    body.dark .theme-icon-moon { display: none; }
+    body.dark .theme-icon-sun { display: block; }
+
+    .hero {
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, transparent 78%, var(--page) 100%),
+        linear-gradient(130deg, #0c503d, #126b50 58%, #24966b);
+      color: #fff;
+    }
+    .hero-inner {
+      display: grid;
+      max-width: 1160px;
+      align-items: center;
+      gap: 2rem;
+      margin: 0 auto;
+      padding: 3rem 1rem 3.4rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .9rem;
+      color: #dcf4e8;
+      font-size: .82rem;
+      font-weight: 750;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      width: 1.8rem;
+      height: 2px;
+      background: #b7ebce;
+      content: "";
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 15ch;
+      margin-bottom: .9rem;
+      font-size: clamp(2.15rem, 8vw, 3.65rem);
+      line-height: 1.1;
+      letter-spacing: -.04em;
+    }
+    .hero-copy {
+      max-width: 55ch;
+      margin-bottom: 1.4rem;
+      color: #e0f3e8;
+      font-size: 1.05rem;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .hero-actions a {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgb(255 255 255 / 55%);
+      border-radius: 12px;
+      color: #fff;
+      padding: .65rem 1rem;
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform .2s ease, background-color .2s ease;
+    }
+    .hero-actions a:first-child { background: #fff; color: #0c503d; }
+    .hero-actions a:hover { transform: translateY(-2px); background: #e2f4e9; color: #0c503d; }
+    .hero-art { width: 100%; max-width: 500px; justify-self: center; }
+    .hero-note { margin: 1rem 0 0; color: #d0e9db; font-size: .83rem; }
+
+    main { padding-bottom: 2rem; }
+    .section {
+      padding: 3rem 1rem;
+      scroll-margin-top: 5rem;
+    }
+    .section:nth-child(even) { background: var(--surface-soft); }
+    .content { width: min(100%, 980px); margin: 0 auto; }
+    .section-heading { max-width: 680px; margin-bottom: 1.5rem; }
+    .section-kicker {
+      margin-bottom: .35rem;
+      color: var(--green);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h2 { margin-bottom: .45rem; font-size: clamp(1.55rem, 5vw, 2.1rem); line-height: 1.2; }
+    h3 { margin-bottom: .35rem; font-size: 1.12rem; }
+    .lead, .muted { color: var(--muted); }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .service-grid, .program-grid, .faq-grid { display: grid; gap: 1rem; }
+    .placeholder {
+      display: inline-block;
+      border-radius: 6px;
+      background: var(--notice);
+      color: var(--notice-ink);
+      padding: .08rem .4rem;
+      font-weight: 650;
+    }
+    .service-card { padding: 1.15rem; }
+    .service-card h3 { margin-bottom: 1rem; }
+    .service-list { display: grid; margin: 0; }
+    .service-row {
+      display: grid;
+      grid-template-columns: minmax(7.5rem, .8fr) minmax(0, 1.2fr);
+      align-items: start;
+      gap: .7rem;
+      border-bottom: 1px solid var(--line);
+      padding: .8rem 0;
+    }
+    .service-row:first-child { padding-top: 0; }
+    .service-row dt { color: var(--muted); font-size: .88rem; font-weight: 700; }
+    .service-row dd { min-width: 0; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .service-map {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      margin-top: 1rem;
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: .55rem .85rem;
+      font-weight: 750;
+      text-decoration: none;
+    }
+    .service-map:hover { background: var(--surface-soft); }
+    .visit-tips { display: grid; gap: .75rem; }
+    .visit-tip {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--page);
+      padding: .85rem;
+    }
+    .visit-tip dt { margin-bottom: .35rem; color: var(--muted); font-size: .84rem; font-weight: 750; }
+    .visit-tip dd { margin: 0; font-weight: 700; }
+    .sample-label {
+      display: inline-block;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--green-dark);
+      padding: .15rem .55rem;
+      font-size: .75rem;
+      font-weight: 800;
+    }
+    .sample-chart {
+      display: flex;
+      height: 130px;
+      align-items: end;
+      gap: .5rem;
+      margin: 1rem .25rem 1.8rem;
+      padding: 0 .25rem;
+    }
+    .sample-chart span {
+      position: relative;
+      flex: 1;
+      min-width: 10px;
+      border-radius: 8px 8px 2px 2px;
+      background: linear-gradient(#49b88b, #126b50);
+    }
+    .sample-chart span::after {
+      position: absolute;
+      top: calc(100% + .35rem);
+      left: 50%;
+      width: max-content;
+      color: var(--muted);
+      content: attr(data-label);
+      font-size: .66rem;
+      transform: translateX(-50%);
+    }
+    .program-card {
+      width: 100%;
+      min-height: 100%;
+      color: var(--ink);
+      text-align: left;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .program-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .program-top { display: flex; align-items: center; gap: .85rem; }
+    .program-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      color: var(--green);
+    }
+    .program-icon svg { width: 25px; height: 25px; }
+    .program-description { margin: .85rem 0 0; color: var(--muted); }
+    .program-hint { display: block; margin-top: .6rem; color: var(--green); font-size: .82rem; font-weight: 750; }
+    .program-detail { margin: .8rem 0 0; border-top: 1px solid var(--line); padding-top: .75rem; }
+
+    .wizard-card { overflow: hidden; }
+    .wizard-progress { height: 7px; background: var(--line); }
+    .wizard-progress span { display: block; width: 25%; height: 100%; background: var(--green-bright); transition: width .25s ease; }
+    .wizard-body { padding: 1rem; }
+    .wizard-step { margin: 0 0 .25rem; color: var(--green); font-size: .8rem; font-weight: 800; text-transform: uppercase; }
+    .wizard-options { display: grid; gap: .6rem; margin-top: 1rem; }
+    .wizard-options button { text-align: left; }
+    .wizard-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+    .wizard-result { border-left: 4px solid var(--green-bright); padding-left: 1rem; }
+    .wizard-result .placeholder { margin-top: .3rem; }
+
+    .checklist-tools { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
+    .checklist-items { display: grid; gap: .5rem; margin-top: 1rem; }
+    .checklist-items label {
+      display: flex;
+      align-items: flex-start;
+      gap: .65rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .7rem;
+    }
+    .checklist-items input { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; accent-color: var(--green); }
+    .progress-track { height: 10px; overflow: hidden; border-radius: 999px; background: var(--line); }
+    .progress-track span { display: block; width: 0; height: 100%; background: var(--green-bright); transition: width .2s ease; }
+    .status-message { min-height: 1.5rem; margin: .6rem 0 0; color: var(--muted); }
+
+    .faq-controls { display: grid; gap: .7rem; margin-bottom: 1rem; }
+    .faq-controls input, .faq-controls select {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: .7rem .85rem;
+    }
+    details {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      padding: .85rem 1rem;
+    }
+    details + details { margin-top: .65rem; }
+    summary { cursor: pointer; font-weight: 750; }
+    details p { margin: .65rem 0 0; color: var(--muted); }
+    .notice-card { margin-top: 1.25rem; }
+    .back-to-top {
+      position: fixed;
+      z-index: 8;
+      right: 1rem;
+      bottom: 1rem;
+      display: none;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+    }
+    .back-to-top.visible { display: inline-flex; }
+    footer { border-top: 1px solid var(--line); background: var(--surface); padding: 1.5rem 1rem; }
+    footer .content { color: var(--muted); font-size: .88rem; }
+    footer p { margin: 0; }
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .55s ease; }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    @media (min-width: 720px) {
+      .hero-inner { grid-template-columns: 1.05fr .95fr; padding: 4.5rem 2rem; }
+      .section { padding: 4rem 2rem; }
+      .service-grid { grid-template-columns: 1fr 1fr; }
+      .service-card { padding: 1.25rem; }
+      .visit-tips { grid-template-columns: 1fr 1fr; }
+      .program-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .faq-controls { grid-template-columns: 1.5fr 1fr; }
+      .wizard-body { padding: 1.5rem; }
+      .nav-toggle { display: none; }
+      .nav-inner { padding-right: 1.5rem; padding-left: 1.5rem; }
+      .nav-panel {
+        position: static;
+        display: flex;
+        max-height: none;
+        align-items: center;
+        gap: .12rem;
+        overflow: visible;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        box-shadow: none;
+      }
+      .nav-panel a { padding: .5rem .55rem; font-size: .8rem; }
+      .nav-tools { display: flex; margin: 0 0 0 .35rem; }
+      .nav-tools button { width: 40px; min-height: 40px; padding: .4rem; }
+      .tool-label { display: none; }
+    }
+    @media (min-width: 1000px) {
+      .program-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .nav-panel a { padding-right: .65rem; padding-left: .65rem; font-size: .84rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #berkas, #berkas * { visibility: visible !important; }
+      #berkas { position: absolute; inset: 0; width: 100%; background: #fff; color: #000; }
+      #berkas .checklist-tools, #berkas .section-heading { display: none !important; }
+      #berkas .card { border: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+  <div class="draft-banner">DRAF PROTOTIPE, bukan situs resmi</div>
+
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <div class="nav-inner">
+      <a class="brand" href="#beranda">BPJS Ketenagakerjaan<small>Kantor Cabang Meulaboh</small></a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Menu</span>
+      </button>
+      <div class="nav-panel" id="nav-panel">
+        <a href="#beranda">Beranda</a>
+        <a href="#layanan">Layanan</a>
+        <a href="#program">Program</a>
+        <a href="#panduan">Panduan klaim</a>
+        <a href="#berkas">Cek berkas</a>
+        <a href="#faq">FAQ</a>
+        <div class="nav-tools">
+          <button id="theme-toggle" type="button" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap" aria-pressed="false">
+            <span class="tool-icon" aria-hidden="true">
+              <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+              <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            </span>
+            <span class="tool-label">Mode gelap</span>
+          </button>
+          <button id="font-toggle" type="button" aria-label="Perbesar ukuran huruf" title="Perbesar ukuran huruf" aria-pressed="false">
+            <span class="tool-icon" id="font-icon" aria-hidden="true">A+</span>
+            <span class="tool-label">Perbesar huruf</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="beranda">
+    <div class="hero-inner">
+      <div>
+        <span class="eyebrow">Informasi lokal, lebih mudah dipahami</span>
+        <h1>Informasi &amp; Panduan Layanan Cabang Meulaboh</h1>
+        <p class="hero-copy">Cek jadwal layanan, alur klaim, dan kelengkapan berkas sebelum berkunjung ke kantor cabang.</p>
+        <div class="hero-actions">
+          <a href="#panduan">Mulai panduan klaim</a>
+          <a href="#layanan">Lihat informasi layanan</a>
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 520 410" role="img" aria-labelledby="hero-title hero-desc">
+        <title id="hero-title">Ilustrasi pekerja dan layanan publik</title>
+        <desc id="hero-desc">Ilustrasi buatan sendiri yang menampilkan pekerja, petugas layanan, meja informasi, dan simbol perlindungan. Tidak menggunakan logo resmi.</desc>
+        <defs>
+          <linearGradient id="service-scene" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fff8"/><stop offset="1" stop-color="#c6efdc"/></linearGradient>
+          <linearGradient id="counter" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e1f4e9"/><stop offset="1" stop-color="#b4e2ca"/></linearGradient>
+        </defs>
+        <rect x="15" y="12" width="490" height="380" rx="38" fill="url(#service-scene)"/>
+        <circle cx="89" cy="87" r="40" fill="#d5f1e3"/>
+        <circle cx="437" cy="303" r="62" fill="#c2e9d4"/>
+        <path d="M15 321c95-26 177-17 248 4 87 26 164 10 242-21v88H15z" fill="#a5dfbd"/>
+        <rect x="52" y="135" width="111" height="76" rx="15" fill="#fff" opacity=".92"/>
+        <rect x="69" y="154" width="39" height="39" rx="8" fill="#d8f1e4"/>
+        <path d="m79 173 8 8 13-16" fill="none" stroke="#16805d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M119 160h29M119 174h23M119 188h18" stroke="#75b997" stroke-width="4" stroke-linecap="round"/>
+        <path d="M399 68 429 80v23c0 21-13 36-30 45-17-9-30-24-30-45V80z" fill="#fff" opacity=".94"/>
+        <path d="m384 103 11 11 20-23" fill="none" stroke="#16805d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M270 201c0-29 18-48 41-48s41 19 41 48v41h-82z" fill="#147558"/>
+        <circle cx="311" cy="143" r="24" fill="#b97859"/>
+        <path d="M288 140c2-24 47-31 50 3-10-6-15-15-18-22-9 13-20 18-32 19z" fill="#264b3c"/>
+        <path d="M280 195h62" stroke="#0c503d" stroke-width="9" stroke-linecap="round"/>
+        <path d="M288 194v29m46-29v29" stroke="#fff0b8" stroke-width="7" stroke-linecap="round"/>
+        <rect x="233" y="224" width="224" height="29" rx="12" fill="#126b50"/>
+        <path d="M246 248h198v101a13 13 0 0 1-13 13H259a13 13 0 0 1-13-13z" fill="url(#counter)"/>
+        <rect x="280" y="270" width="129" height="54" rx="12" fill="#fff" opacity=".82"/>
+        <circle cx="301" cy="297" r="10" fill="#d1efdf"/>
+        <path d="m297 297 3 3 6-7" fill="none" stroke="#16805d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M319 290h71M319 304h55" stroke="#8abda2" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="150" cy="222" r="22" fill="#bd805e"/>
+        <path d="M127 220c2-29 43-34 48-3l-9-5-8-10c-6 8-17 13-31 14z" fill="#f3c75e"/>
+        <path d="M119 309v-48c0-24 13-38 31-38s31 14 31 38v48z" fill="#e47755"/>
+        <path d="m127 250 23 14 23-14v47h-46z" fill="#f3c75e"/>
+        <path d="M130 309v39m40-39v39" stroke="#315f50" stroke-width="11" stroke-linecap="round"/>
+        <path d="M118 351h23m26 0h23" stroke="#0c503d" stroke-width="8" stroke-linecap="round"/>
+        <path d="m184 274 30 18" stroke="#bd805e" stroke-width="10" stroke-linecap="round"/>
+        <rect x="194" y="270" width="26" height="34" rx="4" transform="rotate(18 194 270)" fill="#fff"/>
+        <path d="m203 283 4 4 7-8" fill="none" stroke="#16805d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </header>
+
+  <main id="konten">
+    <section class="section" id="layanan">
+      <div class="content reveal">
+        <div class="section-heading">
+          <p class="section-kicker">Sebelum berkunjung</p>
+          <h2>Informasi layanan cabang</h2>
+          <p class="lead">Kolom berwarna kuning perlu dilengkapi setelah mendapat persetujuan dan verifikasi informasi cabang.</p>
+        </div>
+        <div class="service-grid">
+          <div class="card service-card">
+            <h3>Informasi layanan</h3>
+            <dl class="service-list">
+              <div class="service-row"><dt>Alamat</dt><dd><span class="placeholder">[alamat resmi kantor cabang]</span></dd></div>
+              <div class="service-row"><dt>Jam loket</dt><dd><span class="placeholder">[hari dan jam]</span></dd></div>
+              <div class="service-row"><dt>Hari libur layanan</dt><dd><span class="placeholder">[isi]</span></dd></div>
+              <div class="service-row"><dt>Call center</dt><dd>175</dd></div>
+              <div class="service-row"><dt>WhatsApp cabang</dt><dd><span class="placeholder">[jika diizinkan]</span></dd></div>
+            </dl>
+            <a class="service-map" href="https://www.google.com/maps/search/?api=1&amp;query=BPJS+Ketenagakerjaan+Meulaboh" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              Buka di Google Maps
+            </a>
+          </div>
+          <div class="card service-card">
+            <h3>Tips kunjungan</h3>
+            <p class="muted">Rencanakan kunjungan dengan merujuk informasi layanan yang sudah dikonfirmasi.</p>
+            <dl class="visit-tips">
+              <div class="visit-tip"><dt>Jam ramai</dt><dd><span class="placeholder">[isi dari bagian Pelayanan]</span></dd></div>
+              <div class="visit-tip"><dt>Jam sepi</dt><dd><span class="placeholder">[isi]</span></dd></div>
+            </dl>
+            <p class="muted" style="margin:1rem 0 0;font-size:.84rem">Jam dan pola kunjungan belum dikonfirmasi; jangan jadikan placeholder sebagai jadwal aktual.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="program">
+      <div class="content reveal">
+        <div class="section-heading">
+          <p class="section-kicker">Program perlindungan</p>
+          <h2>Kenali program</h2>
+          <p class="lead">Pilih kartu untuk membaca ringkasan. Rincian manfaat dan ketentuan perlu dirujuk ke informasi resmi.</p>
+        </div>
+        <div class="program-grid">
+          <button class="card program-card" type="button" aria-expanded="false">
+            <span class="program-top"><span class="program-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h16v12H4zM8 8V5h8v3M12 12v4"/></svg></span><span><b>JHT</b><br><span class="muted">Jaminan Hari Tua</span></span></span>
+            <span class="program-description">Program jaminan hari tua.</span>
+            <span class="program-hint">Pilih untuk detail</span>
+            <span class="program-detail" hidden>Untuk panduan kanal JHT melalui JMO, batas klaim yang digunakan pada prototipe ini adalah Rp15 juta. Ketentuan lain: <span class="placeholder">[verifikasi informasi resmi]</span></span>
+          </button>
+          <button class="card program-card" type="button" aria-expanded="false">
+            <span class="program-top"><span class="program-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span><span><b>JKK</b><br><span class="muted">Jaminan Kecelakaan Kerja</span></span></span>
+            <span class="program-description">Program perlindungan terkait kecelakaan kerja.</span>
+            <span class="program-hint">Pilih untuk detail</span>
+            <span class="program-detail" hidden>Informasi manfaat, alur, dan ketentuan kasus: <span class="placeholder">[verifikasi informasi resmi]</span></span>
+          </button>
+          <button class="card program-card" type="button" aria-expanded="false">
+            <span class="program-top"><span class="program-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 8.5c0 5-8 11-8 11s-8-6-8-11a4.5 4.5 0 0 1 8-2.8 4.5 4.5 0 0 1 8 2.8Z"/></svg></span><span><b>JKM</b><br><span class="muted">Jaminan Kematian</span></span></span>
+            <span class="program-description">Program jaminan kematian.</span>
+            <span class="program-hint">Pilih untuk detail</span>
+            <span class="program-detail" hidden>Informasi manfaat dan ketentuan: <span class="placeholder">[verifikasi informasi resmi]</span></span>
+          </button>
+          <button class="card program-card" type="button" aria-expanded="false">
+            <span class="program-top"><span class="program-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16v13H4zM8 7V4h8v3M4 12h16"/></svg></span><span><b>JKP</b><br><span class="muted">Jaminan Kehilangan Pekerjaan</span></span></span>
+            <span class="program-description">Program jaminan kehilangan pekerjaan.</span>
+            <span class="program-hint">Pilih untuk detail</span>
+            <span class="program-detail" hidden>Informasi manfaat dan ketentuan: <span class="placeholder">[verifikasi informasi resmi]</span></span>
+          </button>
+          <button class="card program-card" type="button" aria-expanded="false">
+            <span class="program-top"><span class="program-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19h16M6 19V9l6-4 6 4v10M9 12h6M9 15h6"/></svg></span><span><b>JP</b><br><span class="muted">Jaminan Pensiun</span></span></span>
+            <span class="program-description">Program jaminan pensiun.</span>
+            <span class="program-hint">Pilih untuk detail</span>
+            <span class="program-detail" hidden>Informasi manfaat dan ketentuan: <span class="placeholder">[verifikasi informasi resmi]</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="panduan">
+      <div class="content reveal">
+        <div class="section-heading">
+          <p class="section-kicker">Panduan interaktif</p>
+          <h2>Mulai panduan klaim</h2>
+          <p class="lead">Panduan ini membantu menavigasi informasi, bukan pemeriksaan kelayakan atau daftar persyaratan resmi.</p>
+        </div>
+        <div class="card wizard-card" aria-live="polite">
+          <div class="wizard-progress" role="progressbar" aria-label="Kemajuan panduan" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><span id="wizard-bar"></span></div>
+          <div class="wizard-body">
+            <p class="wizard-step" id="wizard-step-label">Langkah 1 dari 4</p>
+            <div id="wizard-content"></div>
+            <div class="wizard-actions">
+              <button id="wizard-back" type="button">Kembali</button>
+              <button id="wizard-next" class="button-primary" type="button" hidden>Lanjut</button>
+              <button id="wizard-restart" type="button">Ulangi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="berkas">
+      <div class="content reveal">
+        <div class="section-heading">
+          <p class="section-kicker">Alat bantu pribadi</p>
+          <h2>Cek berkas</h2>
+          <p class="lead">Contoh berkas diambil dari versi 2 prototipe. Contoh ini belum diverifikasi sebagai persyaratan resmi—pastikan daftar yang berlaku sebelum digunakan.</p>
+        </div>
+        <div class="card">
+          <label for="claim-type"><b>Pilih jenis klaim</b></label>
+          <select id="claim-type">
+            <option value="JHT">JHT</option>
+            <option value="JKK">JKK</option>
+            <option value="JKM">JKM</option>
+            <option value="JKP">JKP</option>
+            <option value="JP">JP</option>
+          </select>
+          <p class="muted" style="margin:.8rem 0 .45rem">Progress contoh berkas</p>
+          <div class="progress-track" role="progressbar" aria-label="Kemajuan checklist" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="check-progress"></span></div>
+          <p id="check-count" class="status-message" aria-live="polite">Belum ada item dicentang.</p>
+          <div id="checklist-items" class="checklist-items"></div>
+          <div class="checklist-tools">
+            <button type="button" id="copy-list">Salin daftar</button>
+            <button type="button" id="print-list">Cetak daftar</button>
+          </div>
+          <p id="copy-status" class="status-message" role="status" aria-live="polite"></p>
+          <small class="muted">Daftar ini hanya contoh yang disalin dari versi 2, bukan syarat yang telah dikonfirmasi. Centang hanya sebagai penanda di halaman ini; pilihan tidak disimpan. Jangan masukkan atau kirim data pribadi.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="content reveal">
+        <div class="section-heading">
+          <p class="section-kicker">Tanya jawab</p>
+          <h2>Pertanyaan umum</h2>
+          <p class="lead">Cari kata kunci atau saring berdasarkan kategori. Jawaban yang belum disetujui ditandai sebagai placeholder.</p>
+        </div>
+        <div class="faq-controls">
+          <input type="search" id="faq-search" placeholder="Cari pertanyaan..." aria-label="Cari pertanyaan">
+          <select id="faq-category" aria-label="Filter kategori FAQ">
+            <option value="semua">Semua kategori</option>
+            <option value="klaim">Klaim</option>
+            <option value="layanan">Layanan</option>
+          </select>
+        </div>
+        <p id="faq-empty" class="muted" hidden>Tidak ada pertanyaan yang cocok.</p>
+        <div id="faq-list">
+          <details data-category="klaim">
+            <summary>Apakah klaim dipungut biaya?</summary>
+            <p>Pengajuan klaim tidak dipungut biaya. Hindari pihak yang meminta bayaran untuk mengurus klaim.</p>
+          </details>
+          <details data-category="klaim">
+            <summary><span class="placeholder">[pertanyaan klaim dari meja layanan]</span></summary>
+            <p><span class="placeholder">[jawaban yang sudah disetujui dan diverifikasi]</span></p>
+          </details>
+          <details data-category="layanan">
+            <summary><span class="placeholder">[pertanyaan tentang layanan cabang]</span></summary>
+            <p><span class="placeholder">[jawaban yang sudah disetujui dan diverifikasi]</span></p>
+          </details>
+        </div>
+        <div class="card notice-card">
+          <h3>Pengumuman cabang</h3>
+          <p style="margin:0"><span class="placeholder">[isi pengumuman setelah diverifikasi]</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Kembali ke atas">↑ Atas</button>
+  <footer>
+    <div class="content">
+      <p>DRAF PROTOTIPE, bukan situs resmi. Portal ini merupakan informasi pendukung, bukan kanal pengajuan, dan tidak mengumpulkan data pribadi. Untuk informasi resmi dan ketentuan terbaru, kunjungi <a href="https://www.bpjsketenagakerjaan.go.id" target="_blank" rel="noopener noreferrer">situs BPJS Ketenagakerjaan</a>.</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const navToggle = $("#nav-toggle");
+      const navPanel = $("#nav-panel");
+      const themeToggle = $("#theme-toggle");
+      const fontToggle = $("#font-toggle");
+
+      function readPreference(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function savePreference(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (error) {
+          // Halaman tetap berfungsi jika penyimpanan browser tidak tersedia.
+        }
+      }
+
+      function applyTheme(dark) {
+        document.body.classList.toggle("dark", dark);
+        const label = dark ? "Aktifkan mode terang" : "Aktifkan mode gelap";
+        themeToggle.querySelector(".tool-label").textContent = dark ? "Mode terang" : "Mode gelap";
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.title = label;
+        themeToggle.setAttribute("aria-pressed", String(dark));
+      }
+
+      function applyFontSize(large) {
+        document.documentElement.style.fontSize = large ? "18px" : "16px";
+        const label = large ? "Kembalikan ukuran huruf normal" : "Perbesar ukuran huruf";
+        $("#font-icon").textContent = large ? "A−" : "A+";
+        fontToggle.querySelector(".tool-label").textContent = large ? "Huruf normal" : "Perbesar huruf";
+        fontToggle.setAttribute("aria-label", label);
+        fontToggle.title = label;
+        fontToggle.setAttribute("aria-pressed", String(large));
+      }
+
+      applyTheme(readPreference("meulaboh-theme") === "dark");
+      applyFontSize(readPreference("meulaboh-font") === "large");
+      themeToggle.addEventListener("click", () => {
+        const dark = !document.body.classList.contains("dark");
+        applyTheme(dark);
+        savePreference("meulaboh-theme", dark ? "dark" : "light");
+      });
+      fontToggle.addEventListener("click", () => {
+        const large = document.documentElement.style.fontSize !== "18px";
+        applyFontSize(large);
+        savePreference("meulaboh-font", large ? "large" : "normal");
+      });
+
+      navToggle.addEventListener("click", () => {
+        const open = navToggle.getAttribute("aria-expanded") !== "true";
+        navToggle.setAttribute("aria-expanded", String(open));
+        navPanel.classList.toggle("open", open);
+      });
+      $$("#nav-panel a").forEach((link) => {
+        link.addEventListener("click", () => {
+          navToggle.setAttribute("aria-expanded", "false");
+          navPanel.classList.remove("open");
+        });
+      });
+
+      const navLinks = $$("#nav-panel a[href^='#']");
+      const sections = navLinks.map((link) => $(link.getAttribute("href"))).filter(Boolean);
+      if ("IntersectionObserver" in window) {
+        const sectionObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach((link) => {
+              const active = link.getAttribute("href") === `#${entry.target.id}`;
+              link.classList.toggle("active", active);
+              if (active) link.setAttribute("aria-current", "location");
+              else link.removeAttribute("aria-current");
+            });
+          });
+        }, { rootMargin: "-25% 0px -65% 0px" });
+        sections.forEach((section) => sectionObserver.observe(section));
+      }
+
+      const backToTop = $("#back-to-top");
+      window.addEventListener("scroll", () => {
+        backToTop.classList.toggle("visible", window.scrollY > 420);
+      }, { passive: true });
+      backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+      const revealItems = $$(".reveal");
+      if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealItems.forEach((item) => revealObserver.observe(item));
+      } else {
+        revealItems.forEach((item) => item.classList.add("in-view"));
+      }
+
+      $$(".program-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const expanded = card.getAttribute("aria-expanded") === "true";
+          card.setAttribute("aria-expanded", String(!expanded));
+          $(".program-detail", card).hidden = expanded;
+          $(".program-hint", card).textContent = expanded ? "Pilih untuk detail" : "Tutup detail";
+        });
+      });
+
+      const claimTypes = ["JHT", "JKK", "JKM", "JKP", "JP"];
+      const wizardState = { step: 0, claim: "", condition: "" };
+      const wizardContent = $("#wizard-content");
+      const wizardBack = $("#wizard-back");
+      const wizardNext = $("#wizard-next");
+      const wizardBar = $("#wizard-bar");
+      const wizardProgress = $(".wizard-progress");
+
+      function renderWizard() {
+        const { step, claim, condition } = wizardState;
+        $("#wizard-step-label").textContent = `Langkah ${step + 1} dari 4`;
+        wizardProgress.setAttribute("aria-valuenow", String(step + 1));
+        wizardBar.style.width = `${(step + 1) * 25}%`;
+        wizardBack.disabled = step === 0;
+        wizardNext.hidden = step === 0 || step === 3;
+        wizardNext.textContent = step === 2 ? "Lihat berkas" : "Lanjut";
+
+        if (step === 0) {
+          wizardContent.innerHTML = `<h3>Pilih jenis klaim</h3><p class="muted">Pilih topik untuk melihat informasi lanjutan.</p><div class="wizard-options">${claimTypes.map((type) => `<button type="button" data-claim="${type}" aria-pressed="${claim === type}">${type}</button>`).join("")}</div>`;
+          $$("[data-claim]", wizardContent).forEach((button) => {
+            button.addEventListener("click", () => {
+              wizardState.claim = button.dataset.claim;
+              wizardState.condition = "";
+              wizardState.step = 1;
+              renderWizard();
+            });
+          });
+        } else if (step === 1) {
+          const jhtOptions = claim === "JHT"
+            ? [
+                ["jmo", "Mencari informasi klaim JHT melalui JMO (batas Rp15 juta)"],
+                ["lainnya", "Kondisi lain atau ingin memeriksa jalur resmi"],
+              ]
+            : [
+                ["umum", "Mencari informasi umum tentang klaim ini"],
+                ["konfirmasi", "Perlu mengonfirmasi kondisi kasus terlebih dahulu"],
+              ];
+          wizardContent.innerHTML = `<h3>Pilih kondisi yang paling sesuai</h3><p class="muted">Pilihan ini hanya untuk mengarahkan informasi, bukan menentukan kelayakan.</p><div class="wizard-options">${jhtOptions.map(([value, text]) => `<button type="button" data-condition="${value}" aria-pressed="${condition === value}">${text}</button>`).join("")}</div>`;
+          $$("[data-condition]", wizardContent).forEach((button) => {
+            button.addEventListener("click", () => {
+              wizardState.condition = button.dataset.condition;
+              renderWizard();
+            });
+          });
+        } else if (step === 2) {
+          const routeText = claim === "JHT" && condition === "jmo"
+            ? `<p>Jalur informasi: JMO untuk klaim JHT sampai dengan <b>Rp15 juta</b>.</p><p class="muted">Ketentuan dan langkah pengajuan lainnya: <span class="placeholder">[verifikasi melalui kanal resmi]</span></p>`
+            : `<p>Jalur pengajuan untuk pilihan ini: <span class="placeholder">[konfirmasi melalui kanal resmi atau petugas layanan]</span></p><p class="muted">Prototipe ini tidak menetapkan persyaratan atau kelayakan klaim.</p>`;
+          wizardContent.innerHTML = `<div class="wizard-result"><h3>Informasi jalur</h3><p class="muted">Jenis klaim: <b>${claim}</b></p>${routeText}</div>`;
+        } else {
+          wizardContent.innerHTML = `<h3>Langkah berkas</h3><p>Daftar persyaratan belum dimasukkan karena perlu verifikasi resmi. Buka checklist untuk meninjau placeholder atau mencetak daftar pengingat.</p><p class="placeholder">[berkas yang diperlukan untuk ${claim} — verifikasi sebelum digunakan]</p>`;
+        }
+      }
+
+      wizardBack.addEventListener("click", () => {
+        if (wizardState.step > 0) {
+          wizardState.step -= 1;
+          renderWizard();
+        }
+      });
+      wizardNext.addEventListener("click", () => {
+        if (wizardState.step === 1 && !wizardState.condition) {
+          wizardContent.insertAdjacentHTML("beforeend", '<p class="status-message" role="status">Pilih salah satu kondisi untuk melanjutkan.</p>');
+          return;
+        }
+        if (wizardState.step === 2) {
+          $("#claim-type").value = wizardState.claim;
+          renderChecklist();
+          $("#berkas").scrollIntoView({ behavior: "smooth" });
+        }
+        if (wizardState.step < 3) {
+          wizardState.step += 1;
+          renderWizard();
+        }
+      });
+      $("#wizard-restart").addEventListener("click", () => {
+        wizardState.step = 0;
+        wizardState.claim = "";
+        wizardState.condition = "";
+        renderWizard();
+      });
+      renderWizard();
+
+      const checklistItems = $("#checklist-items");
+      const checkProgress = $("#check-progress");
+      const checkProgressTrack = $(".progress-track");
+      const checkCount = $("#check-count");
+      const checklistCopyStatus = $("#copy-status");
+      const checklistExamples = {
+        JHT: [
+          "KTP",
+          "Kartu Keluarga",
+          "Kartu peserta / KPJ",
+          "Surat keterangan berhenti bekerja atau PHK",
+          "Buku tabungan atas nama sendiri",
+          "NPWP (bila diwajibkan)",
+        ],
+        JKM: [
+          "Kartu peserta / KPJ",
+          "KTP peserta dan ahli waris",
+          "Kartu Keluarga",
+          "Akta atau surat kematian",
+          "Surat keterangan ahli waris",
+          "Buku tabungan ahli waris",
+        ],
+        JKK: [
+          "Kartu peserta / KPJ",
+          "KTP",
+          "Laporan kecelakaan kerja",
+          "Surat keterangan dokter",
+          "Kronologi kejadian",
+          "Formulir klaim JKK",
+        ],
+        JKP: [],
+        JP: [],
+      };
+      const checklistPrompts = (type) => checklistExamples[type] || [];
+
+      function renderChecklist() {
+        const type = $("#claim-type").value;
+        const examples = checklistPrompts(type);
+        checklistItems.innerHTML = examples.length
+          ? examples.map((text, index) =>
+              `<label><input type="checkbox" data-item="${index}"><span>${text}</span></label>`
+            ).join("")
+          : '<p class="placeholder">Belum ada contoh berkas untuk jenis klaim ini di versi 2 prototipe.</p>';
+        checklistCopyStatus.textContent = "";
+        updateChecklistProgress();
+      }
+
+      function updateChecklistProgress() {
+        const items = $$("input[type='checkbox']", checklistItems);
+        const complete = items.filter((item) => item.checked).length;
+        const percent = items.length ? Math.round((complete / items.length) * 100) : 0;
+        checkProgress.style.width = `${percent}%`;
+        checkProgressTrack.setAttribute("aria-valuenow", String(percent));
+        checkCount.textContent = items.length === 0
+          ? "Tidak ada contoh berkas pada versi 2 untuk jenis klaim ini."
+          : complete === items.length
+            ? "Semua contoh ditandai; ini bukan konfirmasi kelengkapan persyaratan resmi."
+            : `${complete} dari ${items.length} contoh berkas ditandai.`;
+      }
+
+      $("#claim-type").addEventListener("change", renderChecklist);
+      checklistItems.addEventListener("change", updateChecklistProgress);
+      $("#print-list").addEventListener("click", () => window.print());
+      $("#copy-list").addEventListener("click", async () => {
+        const type = $("#claim-type").value;
+        const examples = checklistPrompts(type);
+        const lines = [
+          `Contoh checklist ${type} dari versi 2 — belum diverifikasi sebagai persyaratan resmi`,
+          ...(examples.length ? examples.map((item) => `- [ ] ${item}`) : ["- Belum ada contoh berkas untuk jenis klaim ini di versi 2 prototipe."]),
+        ];
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard API tidak tersedia.");
+          await navigator.clipboard.writeText(lines.join("\n"));
+          checklistCopyStatus.textContent = "Daftar berhasil disalin.";
+        } catch (error) {
+          checklistCopyStatus.textContent = "Daftar tidak dapat disalin otomatis. Pilih dan salin teks checklist secara manual.";
+        }
+      });
+      renderChecklist();
+
+      const faqSearch = $("#faq-search");
+      const faqCategory = $("#faq-category");
+      const faqItems = $$("#faq-list details");
+      function filterFaq() {
+        const query = faqSearch.value.trim().toLocaleLowerCase("id");
+        const category = faqCategory.value;
+        let visibleCount = 0;
+        faqItems.forEach((item) => {
+          const matchesText = item.textContent.toLocaleLowerCase("id").includes(query);
+          const matchesCategory = category === "semua" || item.dataset.category === category;
+          item.hidden = !(matchesText && matchesCategory);
+          if (!item.hidden) visibleCount += 1;
+        });
+        $("#faq-empty").hidden = visibleCount > 0;
+      }
+      faqSearch.addEventListener("input", filterFaq);
+      faqCategory.addEventListener("change", filterFaq);
+    })();
+  </script>
+</body>
+</html>
